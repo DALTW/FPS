@@ -6,15 +6,17 @@ public class PlayerFire : MonoBehaviour
 {
     [SerializeField] private Bullet bulletPrefab;
     [SerializeField] private Transform firePosition;
+    [SerializeField] private GameObject stoneImpactPrefab;
+    [SerializeField, Min(0f)] private float rayDistance = 500f;
 
     private CharacterController playerCollider;
 
     private void Awake()
     {
         playerCollider = GetComponent<CharacterController>();
-        if (bulletPrefab == null || firePosition == null)
+        if (bulletPrefab == null || firePosition == null || stoneImpactPrefab == null)
         {
-            Debug.LogError("PlayerFire에 Bullet 프리팹과 FirePosition을 연결해야 합니다.", this);
+            Debug.LogError("PlayerFire에 Bullet, FirePosition, Stone_BulletImpact를 연결해야 합니다.", this);
             enabled = false;
         }
     }
@@ -22,14 +24,54 @@ public class PlayerFire : MonoBehaviour
     private void LateUpdate()
     {
         Mouse mouse = Mouse.current;
-        if (mouse == null || !mouse.leftButton.wasPressedThisFrame)
+        if (mouse != null && mouse.leftButton.wasPressedThisFrame)
         {
-            return;
+            FireRay();
         }
 
+        Keyboard keyboard = Keyboard.current;
+        if (keyboard != null && keyboard.gKey.wasPressedThisFrame)
+        {
+            FireProjectile();
+        }
+    }
+
+    private void FireProjectile()
+    {
         Bullet bullet = Instantiate(bulletPrefab, firePosition.position, firePosition.rotation);
 
         // 이 총알과 발사한 플레이어 사이의 충돌만 무시한다.
         Physics.IgnoreCollision(bullet.GetComponent<SphereCollider>(), playerCollider);
+    }
+
+    private void FireRay()
+    {
+        Ray ray = new Ray(firePosition.position, firePosition.forward);
+        RaycastHit[] hits = Physics.RaycastAll(ray, rayDistance,
+            Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+        RaycastHit closestHit = default;
+        float closestDistance = float.PositiveInfinity;
+
+        // 결과의 순서는 정해져 있지 않으므로 Player를 건너뛰고 가장 가까운 표면을 찾는다.
+        foreach (RaycastHit hit in hits)
+        {
+            if (hit.collider.transform.IsChildOf(transform) || hit.distance >= closestDistance)
+            {
+                continue;
+            }
+
+            closestHit = hit;
+            closestDistance = hit.distance;
+        }
+
+        if (closestHit.collider == null)
+        {
+            return;
+        }
+
+        Quaternion rotation = Quaternion.FromToRotation(Vector3.up, closestHit.normal)
+            * stoneImpactPrefab.transform.rotation;
+        GameObject impact = Instantiate(stoneImpactPrefab, closestHit.point, rotation);
+        Destroy(impact, 2f);
     }
 }

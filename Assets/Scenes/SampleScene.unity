@@ -742,6 +742,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerFire
   bulletPrefab: {fileID: 5362776523768174949, guid: e11f739809bedcb4485dc88a21600791, type: 3}
   firePosition: {fileID: 233100487}
+  stoneImpactPrefab: {fileID: 4369610047649290042, guid: 9367015f0aa7f8b4ea62ddf743d6b616, type: 3}
+  rayDistance: 500
 --- !u!1 &2091946306
 GameObject:
   m_ObjectHideFlags: 0
