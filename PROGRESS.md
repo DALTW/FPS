@@ -43,4 +43,5 @@
 | 파일 | 역할 |
 |---|---|
 | [Assets/Scripts/CamRotate.cs](Assets/Scripts/CamRotate.cs) | 마우스로 카메라의 좌우·상하 회전을 조작하고 커서를 잠그거나 해제한다. |
+| [Assets/Scripts/PlayerMove.cs](Assets/Scripts/PlayerMove.cs) | 카메라 방향을 기준으로 플레이어를 수평 이동시킨다. |
 
