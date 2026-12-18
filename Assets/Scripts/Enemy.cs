@@ -2,6 +2,8 @@ using UnityEngine;
 
 public class Enemy : MonoBehaviour
 {
+    private const float AttackExitMargin = 0.5f;
+
     public enum EnemyState
     {
         Idle,
@@ -15,9 +17,11 @@ public class Enemy : MonoBehaviour
     [SerializeField, Min(0f)] private float idleDelayTime = 2f;
     [SerializeField, Min(0f)] private float moveSpeed = 5f;
     [SerializeField, Min(0f)] private float attackRange = 2f;
+    [SerializeField, Min(0.01f)] private float attackDelayTime = 1.2f;
     [SerializeField] private Transform target;
 
     private float idleElapsedTime;
+    private float nextAttackTime;
 
     public EnemyState CurrentState => currentState;
 
@@ -30,6 +34,9 @@ public class Enemy : MonoBehaviour
                 break;
             case EnemyState.Move:
                 UpdateMove();
+                break;
+            case EnemyState.Attack:
+                UpdateAttack();
                 break;
         }
     }
@@ -62,6 +69,28 @@ public class Enemy : MonoBehaviour
         if (Vector3.Distance(transform.position, targetPosition) <= attackRange)
         {
             currentState = EnemyState.Attack;
+            LogAttack();
         }
+    }
+
+    private void UpdateAttack()
+    {
+        // 추격으로 돌아가는 거리에 여유를 두어 범위 경계에서 상태가 자주 바뀌지 않게 한다.
+        if (target == null || Vector3.Distance(transform.position, target.position) >= attackRange + AttackExitMargin)
+        {
+            currentState = EnemyState.Move;
+            return;
+        }
+
+        if (Time.time >= nextAttackTime)
+        {
+            LogAttack();
+        }
+    }
+
+    private void LogAttack()
+    {
+        Debug.Log("공격", this);
+        nextAttackTime = Time.time + attackDelayTime;
     }
 }
