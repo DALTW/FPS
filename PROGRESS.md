@@ -42,7 +42,7 @@
 
 | 파일 | 역할 |
 |---|---|
-| [Assets/Scripts/CamRotate.cs](Assets/Scripts/CamRotate.cs) | 마우스로 카메라의 좌우·상하 회전을 조작하고 커서를 잠그거나 해제한다. |
+| [Assets/Scripts/CamRotate.cs](Assets/Scripts/CamRotate.cs) | 마우스 시점과 확대 감도를 제어하고 카메라 시야각을 전환한다. |
 | [Assets/Scripts/PlayerMove.cs](Assets/Scripts/PlayerMove.cs) | 카메라 기준 수평 이동과 플레이어의 중력·점프를 처리한다. |
 | [Assets/Scripts/Bullet.cs](Assets/Scripts/Bullet.cs) | 총알의 초기 속도와 충돌 시 폭발 효과 재생 및 제거를 처리한다. |
 | [Assets/Scripts/PlayerFire.cs](Assets/Scripts/PlayerFire.cs) | 왼쪽 클릭의 Raycast와 G키의 물리 총알 발사를 처리한다. |
