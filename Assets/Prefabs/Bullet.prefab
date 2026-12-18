@@ -154,3 +154,4 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Bullet
   speed: 15
+  explosionPrefab: {fileID: 8149801316517321935, guid: 67cf10a07f2aa1f41be0b7a204f11bef, type: 3}
