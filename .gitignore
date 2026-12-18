@@ -1,0 +1,31 @@
+# Unity가 로컬에서 생성하는 폴더
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+
+# 빌드 결과물
+/[Bb]uild/
+/[Bb]uilds/
+
+# Unity가 생성하는 IDE 프로젝트와 로컬 캐시
+/.vs/
+/.idea/
+/.gradle/
+/*.csproj
+/*.sln
+/*.slnx
+/*.unityproj
+*.suo
+*.user
+*.userprefs
+
+# Unity 충돌 보고서와 운영체제 파일
+/sysinfo.txt
+/crashlytics-build.properties
+.DS_Store
+Thumbs.db
+Desktop.ini
