@@ -42,4 +42,5 @@
 
 | 파일 | 역할 |
 |---|---|
+| [Assets/Scripts/CamRotate.cs](Assets/Scripts/CamRotate.cs) | 마우스로 카메라의 좌우·상하 회전을 조작하고 커서를 잠그거나 해제한다. |
 
