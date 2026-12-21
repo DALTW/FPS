@@ -7,6 +7,7 @@ public class PlayerFire : MonoBehaviour
     [SerializeField] private Bullet bulletPrefab;
     [SerializeField] private Transform firePosition;
     [SerializeField] private GameObject stoneImpactPrefab;
+    [SerializeField] private AudioClip enemyHitSound;
     [SerializeField, Min(0f)] private float rayDistance = 500f;
 
     private CharacterController playerCollider;
@@ -66,6 +67,17 @@ public class PlayerFire : MonoBehaviour
 
         if (closestHit.collider == null)
         {
+            return;
+        }
+
+        Enemy enemy = closestHit.collider.GetComponentInParent<Enemy>();
+        if (enemy != null)
+        {
+            enemy.TakeBulletHit();
+            if (enemyHitSound != null)
+            {
+                AudioSource.PlayClipAtPoint(enemyHitSound, closestHit.point);
+            }
             return;
         }
 

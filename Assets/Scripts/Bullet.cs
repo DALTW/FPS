@@ -22,8 +22,14 @@ public class Bullet : MonoBehaviour
             return;
         }
 
-        // 같은 프레임에 여러 곳에 닿아도 첫 충돌에만 효과를 만든다.
+        // 같은 프레임에 여러 곳에 닿아도 첫 충돌만 처리한다.
         hasHit = true;
+        Enemy enemy = collision.collider.GetComponentInParent<Enemy>();
+        if (enemy != null)
+        {
+            enemy.TakeBulletHit();
+        }
+
         if (explosionPrefab != null)
         {
             ContactPoint contact = collision.GetContact(0);
