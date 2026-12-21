@@ -12,11 +12,16 @@ public class GameManager : MonoBehaviour
 
     [SerializeField, Min(1)] private int targetKill = 3;
     [SerializeField] private PlayerHealth playerHealth;
+    [SerializeField] private GameObject door;
+    [SerializeField] private BoxCollider combatArea;
     [SerializeField] private GameState currentState = GameState.Ready;
     [SerializeField] private int killCount;
 
+    private bool briefingComplete;
+
     public static GameManager Instance { get; private set; }
     public bool IsPlaying => currentState == GameState.Playing;
+    public bool IsFinished => currentState == GameState.Clear || currentState == GameState.Fail;
 
     private void Awake()
     {
@@ -30,11 +35,21 @@ public class GameManager : MonoBehaviour
         Instance = this;
         currentState = GameState.Ready;
         killCount = 0;
+        briefingComplete = false;
+        if (door != null)
+        {
+            door.SetActive(true);
+        }
     }
 
-    private void Start()
+    private void Update()
     {
-        currentState = GameState.Playing;
+        // 설명을 들은 뒤 플레이어의 중심이 전투 구역 안에 들어와야 전투를 시작한다.
+        if (currentState == GameState.Ready && briefingComplete && combatArea != null &&
+            playerHealth != null && combatArea.bounds.Contains(playerHealth.transform.position))
+        {
+            currentState = GameState.Playing;
+        }
     }
 
     private void OnDestroy()
@@ -42,6 +57,20 @@ public class GameManager : MonoBehaviour
         if (Instance == this)
         {
             Instance = null;
+        }
+    }
+
+    public void CompleteMissionBriefing()
+    {
+        if (currentState != GameState.Ready || briefingComplete)
+        {
+            return;
+        }
+
+        briefingComplete = true;
+        if (door != null)
+        {
+            door.SetActive(false);
         }
     }
 

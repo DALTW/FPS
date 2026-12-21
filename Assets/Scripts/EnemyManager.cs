@@ -7,6 +7,7 @@ public class EnemyManager : MonoBehaviour
     [SerializeField, Min(0.01f)] private float MAX_TIME = 4f;
 
     private float nextSpawnTime;
+    private bool spawnScheduled;
 
     private void OnEnable()
     {
@@ -17,13 +18,26 @@ public class EnemyManager : MonoBehaviour
             return;
         }
 
-        ScheduleNextSpawn();
+        spawnScheduled = false;
     }
 
     private void Update()
     {
         GameManager gameManager = GameManager.Instance;
-        if ((gameManager != null && !gameManager.IsPlaying) || Time.time < nextSpawnTime)
+        if (gameManager != null && !gameManager.IsPlaying)
+        {
+            spawnScheduled = false;
+            return;
+        }
+
+        if (!spawnScheduled)
+        {
+            ScheduleNextSpawn();
+            spawnScheduled = true;
+            return;
+        }
+
+        if (Time.time < nextSpawnTime)
         {
             return;
         }

@@ -30,8 +30,8 @@ public class NPCDialogue : MonoBehaviour
     private bool fireWasEnabled;
     private bool cameraWasEnabled;
 
-    private bool CanPlay => player != null && !player.IsDead &&
-        (GameManager.Instance == null || GameManager.Instance.IsPlaying);
+    private bool CanInteract => player != null && !player.IsDead &&
+        (GameManager.Instance == null || !GameManager.Instance.IsFinished);
 
     private void Awake()
     {
@@ -70,7 +70,7 @@ public class NPCDialogue : MonoBehaviour
 
     private void Update()
     {
-        if (!CanPlay)
+        if (!CanInteract)
         {
             HideDialogue();
             controlsLocked = false;
@@ -139,6 +139,11 @@ public class NPCDialogue : MonoBehaviour
         if (lineIndex >= dialogueLines.Length)
         {
             HideDialogue();
+            GameManager gameManager = GameManager.Instance;
+            if (gameManager != null)
+            {
+                gameManager.CompleteMissionBriefing();
+            }
             return;
         }
 
@@ -174,7 +179,7 @@ public class NPCDialogue : MonoBehaviour
     private void OnDisable()
     {
         HideDialogue();
-        if (CanPlay)
+        if (CanInteract)
         {
             RestoreControls();
         }
