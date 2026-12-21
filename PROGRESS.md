@@ -47,4 +47,5 @@
 | [Assets/Scripts/Bullet.cs](Assets/Scripts/Bullet.cs) | 물리 총알의 초기 속도, 충돌 시 적 피해, 폭발 효과와 제거를 처리한다. |
 | [Assets/Scripts/PlayerFire.cs](Assets/Scripts/PlayerFire.cs) | Raycast와 물리 총알 발사, Ray 명중 판정과 효과를 처리한다. |
 | [Assets/Scripts/Enemy.cs](Assets/Scripts/Enemy.cs) | 적의 상태와 피격, Character Controller 이동과 중력을 처리한다. |
+| [Assets/Scripts/PlayerHealth.cs](Assets/Scripts/PlayerHealth.cs) | 플레이어 체력과 HUD를 갱신하고 체력이 0이 되면 조작을 중지한다. |
 

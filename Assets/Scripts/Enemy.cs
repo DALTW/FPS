@@ -20,6 +20,7 @@ public class Enemy : MonoBehaviour
     [SerializeField] private float gravity = -20f;
     [SerializeField, Min(0f)] private float attackRange = 2f;
     [SerializeField, Min(0.01f)] private float attackDelayTime = 1.2f;
+    [SerializeField, Min(1)] private int attackDamage = 10;
     [SerializeField, Min(1)] private int hp = 30;
     [SerializeField, Min(1)] private int damagePerHit = 10;
     [SerializeField, Min(0f)] private float damageDelayTime = 2f;
@@ -114,7 +115,7 @@ public class Enemy : MonoBehaviour
         if (Vector3.Distance(transform.position, targetPosition) <= attackRange)
         {
             currentState = EnemyState.Attack;
-            LogAttack();
+            AttackTarget();
         }
     }
 
@@ -142,14 +143,24 @@ public class Enemy : MonoBehaviour
 
         if (Time.time >= nextAttackTime)
         {
-            LogAttack();
+            AttackTarget();
         }
     }
 
-    private void LogAttack()
+    private void AttackTarget()
     {
-        Debug.Log("공격", this);
         nextAttackTime = Time.time + attackDelayTime;
+        if (target.TryGetComponent(out PlayerHealth playerHealth))
+        {
+            if (playerHealth.IsDead)
+            {
+                return;
+            }
+
+            playerHealth.TakeDamage(attackDamage);
+        }
+
+        Debug.Log("공격", this);
     }
 
     private void UpdateDamage()
