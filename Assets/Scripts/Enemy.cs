@@ -37,6 +37,15 @@ public class Enemy : MonoBehaviour
     private void Awake()
     {
         controller = GetComponent<CharacterController>();
+        if (target == null)
+        {
+            // 프리팹에서 생성된 적은 씬의 Player 태그로 추적 대상을 찾는다.
+            GameObject player = GameObject.FindWithTag("Player");
+            if (player != null)
+            {
+                target = player.transform;
+            }
+        }
     }
 
     public void TakeBulletHit()

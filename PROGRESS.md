@@ -48,4 +48,5 @@
 | [Assets/Scripts/PlayerFire.cs](Assets/Scripts/PlayerFire.cs) | Raycast와 물리 총알 발사, Ray 명중 판정과 효과를 처리한다. |
 | [Assets/Scripts/Enemy.cs](Assets/Scripts/Enemy.cs) | 적의 상태와 피격, Character Controller 이동과 중력을 처리한다. |
 | [Assets/Scripts/PlayerHealth.cs](Assets/Scripts/PlayerHealth.cs) | 플레이어 체력과 HUD를 갱신하고 체력이 0이 되면 조작을 중지한다. |
+| [Assets/Scripts/EnemyManager.cs](Assets/Scripts/EnemyManager.cs) | 지정한 시간 범위 안에서 무작위 간격으로 적을 생성한다. |
 
