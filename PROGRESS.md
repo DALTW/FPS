@@ -50,4 +50,5 @@
 | [Assets/Scripts/PlayerHealth.cs](Assets/Scripts/PlayerHealth.cs) | 플레이어 체력과 HUD를 갱신하고 체력이 0이 되면 조작을 중지한다. |
 | [Assets/Scripts/EnemyManager.cs](Assets/Scripts/EnemyManager.cs) | 지정한 시간 범위 안에서 무작위 간격으로 적을 생성한다. |
 | [Assets/Scripts/GameManager.cs](Assets/Scripts/GameManager.cs) | 게임 상태와 처치수를 관리하고 목표 달성이나 사망 시 게임을 종료한다. |
+| [Assets/Scripts/NPCDialogue.cs](Assets/Scripts/NPCDialogue.cs) | 대화 거리와 시선을 확인하고 NPC 대사, 입력과 조작 복구를 처리한다. |
 
