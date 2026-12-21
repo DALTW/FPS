@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 public class GameManager : MonoBehaviour
 {
@@ -11,6 +12,7 @@ public class GameManager : MonoBehaviour
     }
 
     [SerializeField, Min(1)] private int targetKill = 3;
+    [SerializeField] private Text killCountText;
     [SerializeField] private PlayerHealth playerHealth;
     [SerializeField] private GameObject door;
     [SerializeField] private BoxCollider combatArea;
@@ -18,6 +20,8 @@ public class GameManager : MonoBehaviour
     [SerializeField] private int killCount;
 
     private bool briefingComplete;
+    private int displayedKillCount = -1;
+    private int displayedTargetKill = -1;
 
     public static GameManager Instance { get; private set; }
     public bool IsPlaying => currentState == GameState.Playing;
@@ -35,6 +39,7 @@ public class GameManager : MonoBehaviour
         Instance = this;
         currentState = GameState.Ready;
         killCount = 0;
+        RefreshKillCountText();
         briefingComplete = false;
         if (door != null)
         {
@@ -44,6 +49,8 @@ public class GameManager : MonoBehaviour
 
     private void Update()
     {
+        RefreshKillCountText();
+
         // 설명을 들은 뒤 플레이어의 중심이 전투 구역 안에 들어와야 전투를 시작한다.
         if (currentState == GameState.Ready && briefingComplete && combatArea != null &&
             playerHealth != null && combatArea.bounds.Contains(playerHealth.transform.position))
@@ -82,11 +89,25 @@ public class GameManager : MonoBehaviour
         }
 
         killCount++;
+        RefreshKillCountText();
         Debug.Log($"처치 수: {killCount}/{targetKill}", this);
         if (killCount >= targetKill)
         {
             FinishGame(GameState.Clear);
         }
+    }
+
+    private void RefreshKillCountText()
+    {
+        if (killCountText == null || (displayedKillCount == killCount && displayedTargetKill == targetKill))
+        {
+            return;
+        }
+
+        // 처치 수나 목표값이 바뀌었을 때만 HUD 문구를 갱신한다.
+        killCountText.text = $"제압 : {killCount} / {targetKill}";
+        displayedKillCount = killCount;
+        displayedTargetKill = targetKill;
     }
 
     public void ReportPlayerDeath()
