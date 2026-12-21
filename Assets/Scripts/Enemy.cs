@@ -50,7 +50,8 @@ public class Enemy : MonoBehaviour
 
     public void TakeBulletHit()
     {
-        if (currentState == EnemyState.Die)
+        GameManager gameManager = GameManager.Instance;
+        if (currentState == EnemyState.Die || (gameManager != null && !gameManager.IsPlaying))
         {
             return;
         }
@@ -59,6 +60,10 @@ public class Enemy : MonoBehaviour
         if (hp == 0)
         {
             currentState = EnemyState.Die;
+            if (gameManager != null)
+            {
+                gameManager.RegisterKill();
+            }
             Destroy(gameObject);
             return;
         }
@@ -70,6 +75,12 @@ public class Enemy : MonoBehaviour
 
     private void Update()
     {
+        GameManager gameManager = GameManager.Instance;
+        if (gameManager != null && !gameManager.IsPlaying)
+        {
+            return;
+        }
+
         switch (currentState)
         {
             case EnemyState.Idle:

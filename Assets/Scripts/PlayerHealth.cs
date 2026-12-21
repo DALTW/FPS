@@ -24,7 +24,8 @@ public class PlayerHealth : MonoBehaviour
 
     public void TakeDamage(int amount)
     {
-        if (IsDead || amount <= 0)
+        GameManager gameManager = GameManager.Instance;
+        if (IsDead || amount <= 0 || (gameManager != null && !gameManager.IsPlaying))
         {
             return;
         }
@@ -33,7 +34,14 @@ public class PlayerHealth : MonoBehaviour
         UpdateHpText();
         if (IsDead)
         {
-            EndGame();
+            if (gameManager != null)
+            {
+                gameManager.ReportPlayerDeath();
+            }
+            else
+            {
+                StopPlaying(true);
+            }
         }
     }
 
@@ -45,7 +53,7 @@ public class PlayerHealth : MonoBehaviour
         }
     }
 
-    private void EndGame()
+    public void StopPlaying(bool showGameOver)
     {
         // 플레이어 입력을 읽는 컴포넌트를 꺼서 이동, 시점, 사격을 멈춘다.
         if (TryGetComponent(out PlayerMove movement))
@@ -71,7 +79,7 @@ public class PlayerHealth : MonoBehaviour
 
         if (gameOverText != null)
         {
-            gameOverText.SetActive(true);
+            gameOverText.SetActive(showGameOver);
         }
     }
 }

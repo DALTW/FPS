@@ -22,7 +22,8 @@ public class EnemyManager : MonoBehaviour
 
     private void Update()
     {
-        if (Time.time < nextSpawnTime)
+        GameManager gameManager = GameManager.Instance;
+        if ((gameManager != null && !gameManager.IsPlaying) || Time.time < nextSpawnTime)
         {
             return;
         }
