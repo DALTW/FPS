@@ -1,5 +1,6 @@
 using UnityEngine;
 
+[RequireComponent(typeof(CharacterController))]
 public class Enemy : MonoBehaviour
 {
     private const float AttackExitMargin = 0.5f;
@@ -16,6 +17,7 @@ public class Enemy : MonoBehaviour
     [SerializeField] private EnemyState currentState = EnemyState.Idle;
     [SerializeField, Min(0f)] private float idleDelayTime = 2f;
     [SerializeField, Min(0f)] private float moveSpeed = 5f;
+    [SerializeField] private float gravity = -20f;
     [SerializeField, Min(0f)] private float attackRange = 2f;
     [SerializeField, Min(0.01f)] private float attackDelayTime = 1.2f;
     [SerializeField, Min(1)] private int hp = 30;
@@ -23,11 +25,18 @@ public class Enemy : MonoBehaviour
     [SerializeField, Min(0f)] private float damageDelayTime = 2f;
     [SerializeField] private Transform target;
 
+    private CharacterController controller;
+    private float verticalSpeed;
     private float idleElapsedTime;
     private float nextAttackTime;
     private float damageEndTime;
 
     public EnemyState CurrentState => currentState;
+
+    private void Awake()
+    {
+        controller = GetComponent<CharacterController>();
+    }
 
     public void TakeBulletHit()
     {
@@ -58,14 +67,19 @@ public class Enemy : MonoBehaviour
                 break;
             case EnemyState.Move:
                 UpdateMove();
-                break;
+                return;
             case EnemyState.Attack:
                 UpdateAttack();
                 break;
             case EnemyState.Damage:
                 UpdateDamage();
                 break;
+            case EnemyState.Die:
+                return;
         }
+
+        // 추적 중이 아니어도 중력을 적용해 바닥에 닿게 한다.
+        MoveWithGravity(Vector3.zero);
     }
 
     private void UpdateIdle()
@@ -82,22 +96,39 @@ public class Enemy : MonoBehaviour
     {
         if (target == null)
         {
+            MoveWithGravity(Vector3.zero);
             return;
         }
 
         Vector3 targetPosition = target.position;
-        if (Vector3.Distance(transform.position, targetPosition) > attackRange)
+        Vector3 position = transform.position;
+        Vector3 horizontalMotion = Vector3.zero;
+        if (Vector3.Distance(position, targetPosition) > attackRange)
         {
-            // 플레이어가 점프해도 적은 현재 높이에서 수평으로 다가간다.
-            Vector3 destination = new Vector3(targetPosition.x, transform.position.y, targetPosition.z);
-            transform.position = Vector3.MoveTowards(transform.position, destination, moveSpeed * Time.deltaTime);
+            // 플레이어가 점프해도 수평 이동은 XZ 평면에서 계산한다.
+            Vector3 destination = new Vector3(targetPosition.x, position.y, targetPosition.z);
+            horizontalMotion = Vector3.MoveTowards(position, destination, moveSpeed * Time.deltaTime) - position;
         }
 
+        MoveWithGravity(horizontalMotion);
         if (Vector3.Distance(transform.position, targetPosition) <= attackRange)
         {
             currentState = EnemyState.Attack;
             LogAttack();
         }
+    }
+
+    private void MoveWithGravity(Vector3 horizontalMotion)
+    {
+        if (controller.isGrounded && verticalSpeed < 0f)
+        {
+            verticalSpeed = -1f;
+        }
+
+        float deltaTime = Time.deltaTime;
+        verticalSpeed += gravity * deltaTime;
+        Vector3 motion = horizontalMotion + Vector3.up * (verticalSpeed * deltaTime);
+        controller.Move(motion);
     }
 
     private void UpdateAttack()
