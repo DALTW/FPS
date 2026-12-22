@@ -8,6 +8,7 @@ public class PlayerFire : MonoBehaviour
     [SerializeField] private Transform firePosition;
     [SerializeField] private GameObject stoneImpactPrefab;
     [SerializeField] private AudioClip enemyHitSound;
+    [SerializeField] private GunRecoil gunRecoil;
     [SerializeField, Min(0f)] private float rayDistance = 500f;
 
     private CharacterController playerCollider;
@@ -27,6 +28,10 @@ public class PlayerFire : MonoBehaviour
         Mouse mouse = Mouse.current;
         if (mouse != null && mouse.leftButton.wasPressedThisFrame)
         {
+            if (gunRecoil != null)
+            {
+                gunRecoil.Play();
+            }
             FireRay();
         }
 
@@ -34,6 +39,14 @@ public class PlayerFire : MonoBehaviour
         if (keyboard != null && keyboard.gKey.wasPressedThisFrame)
         {
             FireProjectile();
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (gunRecoil != null)
+        {
+            gunRecoil.ResetPose();
         }
     }
 
