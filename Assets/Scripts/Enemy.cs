@@ -6,6 +6,9 @@ public class Enemy : MonoBehaviour
     private const float AttackExitMargin = 0.5f;
     private const float BombKnockbackDistance = 1f;
     private const float BombKnockbackSpeed = 8f;
+    private const string AnimatorState = "State";
+    private const string ReplayDamage = "ReplayDamage";
+    private const string DieAnimation = "Base Layer.Die";
 
     public enum EnemyState
     {
@@ -29,6 +32,7 @@ public class Enemy : MonoBehaviour
     [SerializeField] private Transform target;
 
     private CharacterController controller;
+    private Animator animator;
     private float verticalSpeed;
     private float idleElapsedTime;
     private float nextAttackTime;
@@ -40,6 +44,16 @@ public class Enemy : MonoBehaviour
     private void Awake()
     {
         controller = GetComponent<CharacterController>();
+        animator = GetComponentInChildren<Animator>();
+        if (animator != null && animator.runtimeAnimatorController == null)
+        {
+            animator = null;
+        }
+        if (animator != null)
+        {
+            animator.SetInteger(AnimatorState, (int)currentState);
+        }
+
         if (target == null)
         {
             // 프리팹에서 생성된 적은 씬의 Player 태그로 추적 대상을 찾는다.
@@ -88,35 +102,44 @@ public class Enemy : MonoBehaviour
         hp = Mathf.Max(0, hp - damage);
         if (hp == 0)
         {
-            currentState = EnemyState.Die;
+            ChangeState(EnemyState.Die);
             if (gameManager != null)
             {
                 gameManager.RegisterKill();
-            }
-            if (knockback == Vector3.zero)
-            {
-                Destroy(gameObject);
             }
             return;
         }
 
         // 연달아 맞으면 마지막 피격부터 대기 시간을 다시 센다.
-        currentState = EnemyState.Damage;
+        if (currentState == EnemyState.Damage && animator != null)
+        {
+            animator.SetTrigger(ReplayDamage);
+        }
+        ChangeState(EnemyState.Damage);
         damageEndTime = Time.time + damageDelayTime;
     }
 
     private void Update()
     {
-        GameManager gameManager = GameManager.Instance;
-        bool canAct = gameManager == null || gameManager.IsPlaying;
-        if (remainingKnockback != Vector3.zero && (canAct || currentState == EnemyState.Die))
+        if (currentState == EnemyState.Die)
         {
-            UpdateKnockback();
+            UpdateDeath();
             return;
         }
 
-        if (!canAct)
+        GameManager gameManager = GameManager.Instance;
+        if (gameManager != null && !gameManager.IsPlaying)
         {
+            if (animator != null && gameManager.IsFinished)
+            {
+                animator.speed = 0f;
+            }
+            return;
+        }
+
+        if (remainingKnockback != Vector3.zero)
+        {
+            UpdateKnockback();
             return;
         }
 
@@ -134,8 +157,6 @@ public class Enemy : MonoBehaviour
             case EnemyState.Damage:
                 UpdateDamage();
                 break;
-            case EnemyState.Die:
-                return;
         }
 
         // 추적 중이 아니어도 중력을 적용해 바닥에 닿게 한다.
@@ -147,11 +168,46 @@ public class Enemy : MonoBehaviour
         Vector3 next = Vector3.MoveTowards(remainingKnockback, Vector3.zero, BombKnockbackSpeed * Time.deltaTime);
         MoveWithGravity(remainingKnockback - next);
         remainingKnockback = next;
+    }
 
-        // 치명타를 맞은 적도 밀리는 동작을 마친 뒤 제거한다.
-        if (remainingKnockback == Vector3.zero && currentState == EnemyState.Die)
+    private void UpdateDeath()
+    {
+        if (remainingKnockback != Vector3.zero)
         {
-            Destroy(gameObject);
+            UpdateKnockback();
+            return;
+        }
+
+        // 넉백이 끝난 몸체는 통로와 총알을 막지 않고 사망 모션만 재생한다.
+        if (controller.enabled)
+        {
+            controller.enabled = false;
+        }
+
+        if (animator != null && animator.isActiveAndEnabled)
+        {
+            AnimatorStateInfo animation = animator.GetCurrentAnimatorStateInfo(0);
+            if (!animation.IsName(DieAnimation) || animation.normalizedTime < 1f)
+            {
+                return;
+            }
+        }
+
+        Destroy(gameObject);
+    }
+
+    private void ChangeState(EnemyState state)
+    {
+        if (currentState == state)
+        {
+            return;
+        }
+
+        currentState = state;
+        if (animator != null)
+        {
+            animator.ResetTrigger(ReplayDamage);
+            animator.SetInteger(AnimatorState, (int)state);
         }
     }
 
@@ -161,7 +217,7 @@ public class Enemy : MonoBehaviour
         if (idleElapsedTime >= idleDelayTime)
         {
             idleElapsedTime = 0f;
-            currentState = EnemyState.Move;
+            ChangeState(EnemyState.Move);
         }
     }
 
@@ -194,7 +250,7 @@ public class Enemy : MonoBehaviour
 
         if (Vector3.Distance(transform.position, targetPosition) <= attackRange)
         {
-            currentState = EnemyState.Attack;
+            ChangeState(EnemyState.Attack);
             AttackTarget();
         }
     }
@@ -217,7 +273,7 @@ public class Enemy : MonoBehaviour
         // 추격으로 돌아가는 거리에 여유를 두어 범위 경계에서 상태가 자주 바뀌지 않게 한다.
         if (target == null || Vector3.Distance(transform.position, target.position) >= attackRange + AttackExitMargin)
         {
-            currentState = EnemyState.Move;
+            ChangeState(EnemyState.Move);
             return;
         }
 
@@ -248,7 +304,7 @@ public class Enemy : MonoBehaviour
         if (Time.time >= damageEndTime)
         {
             idleElapsedTime = 0f;
-            currentState = EnemyState.Idle;
+            ChangeState(EnemyState.Idle);
         }
     }
 }

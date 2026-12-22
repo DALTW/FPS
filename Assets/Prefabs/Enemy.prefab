@@ -146,6 +146,18 @@ PrefabInstance:
       propertyPath: m_Name
       value: XBot
       objectReference: {fileID: 0}
+    - target: {fileID: 5866666021909216657, guid: bc6565f9012de5d409ea9e0b03933fed, type: 3}
+      propertyPath: m_Controller
+      value:
+      objectReference: {fileID: 9100000, guid: 4296eca5eb8de2f43bea96dae19ed4da, type: 2}
+    - target: {fileID: 5866666021909216657, guid: bc6565f9012de5d409ea9e0b03933fed, type: 3}
+      propertyPath: m_CullingMode
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5866666021909216657, guid: bc6565f9012de5d409ea9e0b03933fed, type: 3}
+      propertyPath: m_ApplyRootMotion
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

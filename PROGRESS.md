@@ -46,7 +46,7 @@
 | [Assets/Scripts/PlayerMove.cs](Assets/Scripts/PlayerMove.cs) | 카메라 기준 수평 이동과 플레이어의 중력·점프를 처리한다. |
 | [Assets/Scripts/Bullet.cs](Assets/Scripts/Bullet.cs) | 물리 총알의 초기 속도, 충돌 시 적 피해, 폭발 효과와 제거를 처리한다. |
 | [Assets/Scripts/PlayerFire.cs](Assets/Scripts/PlayerFire.cs) | Raycast와 물리 총알 발사, Ray 명중 판정과 효과를 처리한다. |
-| [Assets/Scripts/Enemy.cs](Assets/Scripts/Enemy.cs) | 적의 상태와 피격, Character Controller 이동과 중력을 처리한다. |
+| [Assets/Scripts/Enemy.cs](Assets/Scripts/Enemy.cs) | 적의 상태, 피격, 이동과 상태별 애니메이션을 처리한다. |
 | [Assets/Scripts/PlayerHealth.cs](Assets/Scripts/PlayerHealth.cs) | 플레이어 체력과 HUD를 갱신하고 체력이 0이 되면 조작을 중지한다. |
 | [Assets/Scripts/EnemyManager.cs](Assets/Scripts/EnemyManager.cs) | 지정한 시간 범위 안에서 무작위 간격으로 적을 생성한다. |
 | [Assets/Scripts/GameManager.cs](Assets/Scripts/GameManager.cs) | 게임 상태, 처치 수와 HUD를 관리하고 목표 달성이나 사망 시 게임을 종료한다. |
