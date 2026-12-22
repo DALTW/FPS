@@ -53,6 +53,7 @@ MonoBehaviour:
   attackRange: 2
   attackDelayTime: 1.2
   attackDamage: 10
+  fistRadius: 0.24
   hp: 30
   damagePerHit: 10
   damageDelayTime: 2

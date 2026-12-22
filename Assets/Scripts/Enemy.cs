@@ -1,9 +1,11 @@
 using UnityEngine;
 
 [RequireComponent(typeof(CharacterController))]
+[DefaultExecutionOrder(10)]
 public class Enemy : MonoBehaviour
 {
-    private const float AttackExitMargin = 0.5f;
+    private const float PunchReach = 0.45f;
+    private const float LastPunchFrame = 65f;
     private const float BombKnockbackDistance = 1f;
     private const float BombKnockbackSpeed = 8f;
     private const string AnimatorState = "State";
@@ -27,6 +29,7 @@ public class Enemy : MonoBehaviour
     [SerializeField, Min(0f)] private float attackRange = 2f;
     [SerializeField, Min(0.01f)] private float attackDelayTime = 1.2f;
     [SerializeField, Min(1)] private int attackDamage = 10;
+    [SerializeField, Min(0.01f)] private float fistRadius = 0.24f;
     [SerializeField, Min(1)] private int hp = 30;
     [SerializeField, Min(1)] private int damagePerHit = 10;
     [SerializeField, Min(0f)] private float damageDelayTime = 2f;
@@ -34,6 +37,8 @@ public class Enemy : MonoBehaviour
 
     private CharacterController controller;
     private Animator animator;
+    private Transform leftFist;
+    private Transform rightFist;
     private float verticalSpeed;
     private float idleElapsedTime;
     private float nextAttackTime;
@@ -41,6 +46,10 @@ public class Enemy : MonoBehaviour
     private Vector3 remainingKnockback;
     private bool attackMotionActive;
     private bool damagePending;
+    private bool attackHitApplied;
+    private float previousAttackProgress;
+    private Vector3 previousLeftHand;
+    private Vector3 previousRightHand;
 
     public EnemyState CurrentState => currentState;
 
@@ -55,6 +64,14 @@ public class Enemy : MonoBehaviour
         if (animator != null)
         {
             animator.SetInteger(AnimatorState, (int)currentState);
+            if (animator.isHuman && animator.avatar != null && animator.avatar.isValid)
+            {
+                // 손목 대신 주먹 앞쪽의 손가락 관절을 타격점으로 사용한다.
+                leftFist = animator.GetBoneTransform(HumanBodyBones.LeftMiddleProximal) ??
+                    animator.GetBoneTransform(HumanBodyBones.LeftHand);
+                rightFist = animator.GetBoneTransform(HumanBodyBones.RightMiddleProximal) ??
+                    animator.GetBoneTransform(HumanBodyBones.RightHand);
+            }
         }
 
         if (target == null)
@@ -253,7 +270,8 @@ public class Enemy : MonoBehaviour
         Vector3 targetPosition = target.position;
         Vector3 position = transform.position;
         Vector3 horizontalMotion = Vector3.zero;
-        if (Vector3.Distance(position, targetPosition) > attackRange)
+        float reach = GetAttackReach();
+        if (Vector3.Distance(position, targetPosition) > reach)
         {
             // 플레이어가 점프해도 수평 이동은 XZ 평면에서 계산한다.
             Vector3 destination = new Vector3(targetPosition.x, position.y, targetPosition.z);
@@ -269,7 +287,7 @@ public class Enemy : MonoBehaviour
             transform.rotation = Quaternion.LookRotation(displacement, Vector3.up);
         }
 
-        if (Vector3.Distance(transform.position, targetPosition) <= attackRange)
+        if (Vector3.Distance(transform.position, targetPosition) <= reach)
         {
             BeginAttack();
         }
@@ -307,8 +325,7 @@ public class Enemy : MonoBehaviour
             return;
         }
 
-        // 추격으로 돌아가는 거리에 여유를 두어 범위 경계에서 상태가 자주 바뀌지 않게 한다.
-        if (target == null || Vector3.Distance(transform.position, target.position) >= attackRange + AttackExitMargin)
+        if (target == null || Vector3.Distance(transform.position, target.position) > GetAttackReach())
         {
             ChangeState(EnemyState.Move);
             return;
@@ -323,6 +340,12 @@ public class Enemy : MonoBehaviour
     private void BeginAttack()
     {
         ChangeState(EnemyState.Attack);
+        Vector3 facing = Vector3.ProjectOnPlane(target.position - transform.position, Vector3.up);
+        if (facing != Vector3.zero)
+        {
+            transform.rotation = Quaternion.LookRotation(facing, Vector3.up);
+        }
+
         if (animator != null && animator.isActiveAndEnabled)
         {
             int attackState = Animator.StringToHash(AttackAnimation);
@@ -330,21 +353,88 @@ public class Enemy : MonoBehaviour
             {
                 animator.Play(attackState, 0, 0f);
                 attackMotionActive = true;
+                attackHitApplied = false;
+                previousAttackProgress = 0f;
+                if (leftFist != null && rightFist != null)
+                {
+                    previousLeftHand = leftFist.position;
+                    previousRightHand = rightFist.position;
+                }
             }
         }
 
         nextAttackTime = Time.time + attackDelayTime;
-        if (target.TryGetComponent(out PlayerHealth playerHealth))
-        {
-            if (playerHealth.IsDead)
-            {
-                return;
-            }
+        Debug.Log("공격", this);
+    }
 
+    private float GetAttackReach()
+    {
+        float targetRadius = target.TryGetComponent(out CharacterController body) ? body.radius : 0f;
+        return Mathf.Min(attackRange, PunchReach + fistRadius + targetRadius);
+    }
+
+    private void LateUpdate()
+    {
+        GameManager gameManager = GameManager.Instance;
+        if (!attackMotionActive || attackHitApplied || target == null || leftFist == null || rightFist == null ||
+            animator == null || !animator.isActiveAndEnabled || (gameManager != null && !gameManager.IsPlaying))
+        {
+            return;
+        }
+
+        AnimatorStateInfo animation = animator.GetCurrentAnimatorStateInfo(0);
+        if (!animation.IsName(AttackAnimation))
+        {
+            return;
+        }
+
+        float progress = animation.normalizedTime;
+        Vector3 left = leftFist.position;
+        Vector3 right = rightFist.position;
+        // Quad Punch의 65프레임 중 주먹이 상대 쪽으로 뻗는 구간만 사용한다.
+        bool leftPunch = IntersectsPunchWindow(progress, 13, 18) || IntersectsPunchWindow(progress, 25, 31);
+        bool rightPunch = IntersectsPunchWindow(progress, 18, 22) || IntersectsPunchWindow(progress, 32, 37);
+
+        if ((leftPunch || rightPunch) && target.TryGetComponent(out CharacterController body) &&
+            target.TryGetComponent(out PlayerHealth playerHealth) && !playerHealth.IsDead &&
+            ((leftPunch && FistTouchesPlayer(previousLeftHand, left, body)) ||
+             (rightPunch && FistTouchesPlayer(previousRightHand, right, body))) &&
+            !IsAttackObstructed(body))
+        {
+            // 한 번의 공격 모션에서는 실제 첫 명중에만 피해를 적용한다.
+            attackHitApplied = true;
             playerHealth.TakeDamage(attackDamage);
         }
 
-        Debug.Log("공격", this);
+        previousAttackProgress = progress;
+        previousLeftHand = left;
+        previousRightHand = right;
+    }
+
+    private bool IntersectsPunchWindow(float progress, int firstFrame, int lastFrame)
+    {
+        return progress >= firstFrame / LastPunchFrame && previousAttackProgress <= lastFrame / LastPunchFrame;
+    }
+
+    private bool FistTouchesPlayer(Vector3 start, Vector3 end, Collider playerCollider)
+    {
+        Collider[] overlaps = Physics.OverlapCapsule(start, end, fistRadius,
+            1 << playerCollider.gameObject.layer, QueryTriggerInteraction.Ignore);
+        foreach (Collider contact in overlaps)
+        {
+            if (contact == playerCollider)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private bool IsAttackObstructed(Collider playerCollider)
+    {
+        return Physics.Linecast(controller.bounds.center, playerCollider.bounds.center, out RaycastHit hit,
+            Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) && hit.collider != playerCollider;
     }
 
     private void UpdateDamage()
