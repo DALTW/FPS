@@ -8,6 +8,7 @@ public class Enemy : MonoBehaviour
     private const float BombKnockbackSpeed = 8f;
     private const string AnimatorState = "State";
     private const string ReplayDamage = "ReplayDamage";
+    private const string AttackAnimation = "Base Layer.Attack";
     private const string DieAnimation = "Base Layer.Die";
 
     public enum EnemyState
@@ -38,6 +39,8 @@ public class Enemy : MonoBehaviour
     private float nextAttackTime;
     private float damageEndTime;
     private Vector3 remainingKnockback;
+    private bool attackMotionActive;
+    private bool damagePending;
 
     public EnemyState CurrentState => currentState;
 
@@ -102,7 +105,13 @@ public class Enemy : MonoBehaviour
         hp = Mathf.Max(0, hp - damage);
         if (hp == 0)
         {
+            attackMotionActive = false;
+            damagePending = false;
             ChangeState(EnemyState.Die);
+            if (animator != null && animator.isActiveAndEnabled)
+            {
+                animator.Play(DieAnimation, 0, 0f);
+            }
             if (gameManager != null)
             {
                 gameManager.RegisterKill();
@@ -110,6 +119,18 @@ public class Enemy : MonoBehaviour
             return;
         }
 
+        if (attackMotionActive)
+        {
+            // 체력은 즉시 줄이되 살아 있으면 공격이 끝난 뒤 피격 모션을 재생한다.
+            damagePending = true;
+            return;
+        }
+
+        EnterDamage();
+    }
+
+    private void EnterDamage()
+    {
         // 연달아 맞으면 마지막 피격부터 대기 시간을 다시 센다.
         if (currentState == EnemyState.Damage && animator != null)
         {
@@ -137,7 +158,7 @@ public class Enemy : MonoBehaviour
             return;
         }
 
-        if (remainingKnockback != Vector3.zero)
+        if (remainingKnockback != Vector3.zero && !attackMotionActive)
         {
             UpdateKnockback();
             return;
@@ -250,8 +271,7 @@ public class Enemy : MonoBehaviour
 
         if (Vector3.Distance(transform.position, targetPosition) <= attackRange)
         {
-            ChangeState(EnemyState.Attack);
-            AttackTarget();
+            BeginAttack();
         }
     }
 
@@ -270,6 +290,23 @@ public class Enemy : MonoBehaviour
 
     private void UpdateAttack()
     {
+        if (attackMotionActive && animator != null && animator.isActiveAndEnabled)
+        {
+            AnimatorStateInfo animation = animator.GetCurrentAnimatorStateInfo(0);
+            if (!animation.IsName(AttackAnimation) || animation.normalizedTime < 1f)
+            {
+                return;
+            }
+        }
+
+        attackMotionActive = false;
+        if (damagePending)
+        {
+            damagePending = false;
+            EnterDamage();
+            return;
+        }
+
         // 추격으로 돌아가는 거리에 여유를 두어 범위 경계에서 상태가 자주 바뀌지 않게 한다.
         if (target == null || Vector3.Distance(transform.position, target.position) >= attackRange + AttackExitMargin)
         {
@@ -279,12 +316,23 @@ public class Enemy : MonoBehaviour
 
         if (Time.time >= nextAttackTime)
         {
-            AttackTarget();
+            BeginAttack();
         }
     }
 
-    private void AttackTarget()
+    private void BeginAttack()
     {
+        ChangeState(EnemyState.Attack);
+        if (animator != null && animator.isActiveAndEnabled)
+        {
+            int attackState = Animator.StringToHash(AttackAnimation);
+            if (animator.HasState(0, attackState))
+            {
+                animator.Play(attackState, 0, 0f);
+                attackMotionActive = true;
+            }
+        }
+
         nextAttackTime = Time.time + attackDelayTime;
         if (target.TryGetComponent(out PlayerHealth playerHealth))
         {
