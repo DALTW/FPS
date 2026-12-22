@@ -51,4 +51,5 @@
 | [Assets/Scripts/EnemyManager.cs](Assets/Scripts/EnemyManager.cs) | 지정한 시간 범위 안에서 무작위 간격으로 적을 생성한다. |
 | [Assets/Scripts/GameManager.cs](Assets/Scripts/GameManager.cs) | 게임 상태, 처치 수와 HUD를 관리하고 목표 달성이나 사망 시 게임을 종료한다. |
 | [Assets/Scripts/NPCDialogue.cs](Assets/Scripts/NPCDialogue.cs) | 대화 거리와 시선을 확인하고 NPC 대사, 입력과 조작 복구를 처리한다. |
+| [Assets/Scripts/MissionResult.cs](Assets/Scripts/MissionResult.cs) | 임무 결과와 교관 대사를 표시하고 현재 씬을 다시 불러온다. |
 

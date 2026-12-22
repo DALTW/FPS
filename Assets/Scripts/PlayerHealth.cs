@@ -5,7 +5,6 @@ public class PlayerHealth : MonoBehaviour
 {
     [SerializeField, Min(1)] private int maxHp = 100;
     [SerializeField] private Text hpText;
-    [SerializeField] private GameObject gameOverText;
     [SerializeField] private GameObject crosshair;
 
     private int hp;
@@ -16,10 +15,6 @@ public class PlayerHealth : MonoBehaviour
     {
         hp = maxHp;
         UpdateHpText();
-        if (gameOverText != null)
-        {
-            gameOverText.SetActive(false);
-        }
     }
 
     public void TakeDamage(int amount)
@@ -40,7 +35,7 @@ public class PlayerHealth : MonoBehaviour
             }
             else
             {
-                StopPlaying(true);
+                StopPlaying();
             }
         }
     }
@@ -53,7 +48,7 @@ public class PlayerHealth : MonoBehaviour
         }
     }
 
-    public void StopPlaying(bool showGameOver)
+    public void StopPlaying()
     {
         // 플레이어 입력을 읽는 컴포넌트를 꺼서 이동, 시점, 사격을 멈춘다.
         if (TryGetComponent(out PlayerMove movement))
@@ -75,11 +70,6 @@ public class PlayerHealth : MonoBehaviour
         if (crosshair != null)
         {
             crosshair.SetActive(false);
-        }
-
-        if (gameOverText != null)
-        {
-            gameOverText.SetActive(showGameOver);
         }
     }
 }

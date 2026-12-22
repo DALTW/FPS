@@ -30,6 +30,8 @@ public class NPCDialogue : MonoBehaviour
     private bool fireWasEnabled;
     private bool cameraWasEnabled;
 
+    public string SpeakerName => speakerName;
+
     private bool CanInteract => player != null && !player.IsDead &&
         (GameManager.Instance == null || !GameManager.Instance.IsFinished);
 

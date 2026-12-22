@@ -16,6 +16,7 @@ public class GameManager : MonoBehaviour
     [SerializeField] private PlayerHealth playerHealth;
     [SerializeField] private GameObject door;
     [SerializeField] private BoxCollider combatArea;
+    [SerializeField] private MissionResult resultScreen;
     [SerializeField] private GameState currentState = GameState.Ready;
     [SerializeField] private int killCount;
 
@@ -124,7 +125,12 @@ public class GameManager : MonoBehaviour
         currentState = finalState;
         if (playerHealth != null)
         {
-            playerHealth.StopPlaying(finalState == GameState.Fail);
+            playerHealth.StopPlaying();
+        }
+
+        if (resultScreen != null)
+        {
+            resultScreen.Show(finalState == GameState.Clear);
         }
     }
 }
