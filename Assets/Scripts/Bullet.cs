@@ -4,6 +4,7 @@ using UnityEngine;
 public class Bullet : MonoBehaviour
 {
     [SerializeField, Min(0f)] private float speed = 15f;
+    [SerializeField, Min(1)] private int bombDamage = 50;
     [SerializeField] private GameObject explosionPrefab;
 
     private bool hasHit;
@@ -24,15 +25,15 @@ public class Bullet : MonoBehaviour
 
         // 같은 프레임에 여러 곳에 닿아도 첫 충돌만 처리한다.
         hasHit = true;
+        ContactPoint contact = collision.GetContact(0);
         Enemy enemy = collision.collider.GetComponentInParent<Enemy>();
         if (enemy != null)
         {
-            enemy.TakeBulletHit();
+            enemy.TakeBombHit(bombDamage, contact.point, transform.forward);
         }
 
         if (explosionPrefab != null)
         {
-            ContactPoint contact = collision.GetContact(0);
             Quaternion rotation = Quaternion.FromToRotation(Vector3.up, contact.normal)
                 * explosionPrefab.transform.rotation;
             GameObject explosion = Instantiate(explosionPrefab, contact.point, rotation);

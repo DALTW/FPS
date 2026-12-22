@@ -4,6 +4,8 @@ using UnityEngine;
 public class Enemy : MonoBehaviour
 {
     private const float AttackExitMargin = 0.5f;
+    private const float BombKnockbackDistance = 1f;
+    private const float BombKnockbackSpeed = 8f;
 
     public enum EnemyState
     {
@@ -31,6 +33,7 @@ public class Enemy : MonoBehaviour
     private float idleElapsedTime;
     private float nextAttackTime;
     private float damageEndTime;
+    private Vector3 remainingKnockback;
 
     public EnemyState CurrentState => currentState;
 
@@ -50,13 +53,39 @@ public class Enemy : MonoBehaviour
 
     public void TakeBulletHit()
     {
+        TakeHit(damagePerHit, Vector3.zero);
+    }
+
+    public void TakeBombHit(int damage, Vector3 explosionPosition, Vector3 shotDirection)
+    {
+        Vector3 away = Vector3.ProjectOnPlane(transform.position - explosionPosition, Vector3.up);
+        if (away.sqrMagnitude < 0.0001f)
+        {
+            // 바로 위나 아래에서 터지면 투척 방향의 수평 성분을 사용한다.
+            away = Vector3.ProjectOnPlane(shotDirection, Vector3.up);
+            if (away.sqrMagnitude < 0.0001f)
+            {
+                away = Vector3.forward;
+            }
+        }
+
+        TakeHit(damage, away.normalized * BombKnockbackDistance);
+    }
+
+    private void TakeHit(int damage, Vector3 knockback)
+    {
         GameManager gameManager = GameManager.Instance;
-        if (currentState == EnemyState.Die || (gameManager != null && !gameManager.IsPlaying))
+        if (damage <= 0 || currentState == EnemyState.Die || (gameManager != null && !gameManager.IsPlaying))
         {
             return;
         }
 
-        hp = Mathf.Max(0, hp - damagePerHit);
+        if (knockback != Vector3.zero)
+        {
+            remainingKnockback = knockback;
+        }
+
+        hp = Mathf.Max(0, hp - damage);
         if (hp == 0)
         {
             currentState = EnemyState.Die;
@@ -64,7 +93,10 @@ public class Enemy : MonoBehaviour
             {
                 gameManager.RegisterKill();
             }
-            Destroy(gameObject);
+            if (knockback == Vector3.zero)
+            {
+                Destroy(gameObject);
+            }
             return;
         }
 
@@ -76,7 +108,14 @@ public class Enemy : MonoBehaviour
     private void Update()
     {
         GameManager gameManager = GameManager.Instance;
-        if (gameManager != null && !gameManager.IsPlaying)
+        bool canAct = gameManager == null || gameManager.IsPlaying;
+        if (remainingKnockback != Vector3.zero && (canAct || currentState == EnemyState.Die))
+        {
+            UpdateKnockback();
+            return;
+        }
+
+        if (!canAct)
         {
             return;
         }
@@ -101,6 +140,19 @@ public class Enemy : MonoBehaviour
 
         // 추적 중이 아니어도 중력을 적용해 바닥에 닿게 한다.
         MoveWithGravity(Vector3.zero);
+    }
+
+    private void UpdateKnockback()
+    {
+        Vector3 next = Vector3.MoveTowards(remainingKnockback, Vector3.zero, BombKnockbackSpeed * Time.deltaTime);
+        MoveWithGravity(remainingKnockback - next);
+        remainingKnockback = next;
+
+        // 치명타를 맞은 적도 밀리는 동작을 마친 뒤 제거한다.
+        if (remainingKnockback == Vector3.zero && currentState == EnemyState.Die)
+        {
+            Destroy(gameObject);
+        }
     }
 
     private void UpdateIdle()
