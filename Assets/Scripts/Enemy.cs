@@ -184,6 +184,14 @@ public class Enemy : MonoBehaviour
         }
 
         MoveWithGravity(horizontalMotion);
+        // 벽에 막혀 옆으로 미끄러질 때도 실제 이동 방향을 바라본다.
+        Vector3 displacement = transform.position - position;
+        displacement.y = 0f;
+        if (displacement != Vector3.zero)
+        {
+            transform.rotation = Quaternion.LookRotation(displacement, Vector3.up);
+        }
+
         if (Vector3.Distance(transform.position, targetPosition) <= attackRange)
         {
             currentState = EnemyState.Attack;
