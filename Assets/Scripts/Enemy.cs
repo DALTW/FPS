@@ -40,7 +40,7 @@ public class Enemy : MonoBehaviour
     private Transform leftFist;
     private Transform rightFist;
     private float verticalSpeed;
-    private float idleElapsedTime;
+    private float spawnReadyTime;
     private float nextAttackTime;
     private float damageEndTime;
     private Vector3 remainingKnockback;
@@ -83,6 +83,12 @@ public class Enemy : MonoBehaviour
                 target = player.transform;
             }
         }
+    }
+
+    private void Start()
+    {
+        // 생성 직후 대기 시간은 한 번만 정한다.
+        spawnReadyTime = Time.time + idleDelayTime;
     }
 
     public void TakeBulletHit()
@@ -251,10 +257,8 @@ public class Enemy : MonoBehaviour
 
     private void UpdateIdle()
     {
-        idleElapsedTime += Time.deltaTime;
-        if (idleElapsedTime >= idleDelayTime)
+        if (Time.time >= spawnReadyTime)
         {
-            idleElapsedTime = 0f;
             ChangeState(EnemyState.Move);
         }
     }
@@ -441,7 +445,6 @@ public class Enemy : MonoBehaviour
     {
         if (Time.time >= damageEndTime)
         {
-            idleElapsedTime = 0f;
             ChangeState(EnemyState.Idle);
         }
     }
